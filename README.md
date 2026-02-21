@@ -5,7 +5,7 @@
 ## 项目结构
 
 ```
-PythonProject1/
+LiteReader/
 ├── reader_app.py          # 主应用程序入口
 ├── tts_engine.py          # TTS语音合成引擎
 ├── README.md              # 项目说明文档
@@ -22,8 +22,7 @@ PythonProject1/
 │   ├── crawler.py        # 小说爬虫主程序
 │   └── utils.py          # 爬虫工具函数
 ├── output/               # 输出目录（小说文件）
-├── tts_models/           # TTS模型文件目录
-└── .venv/                # Python虚拟环境
+└── tts_models/           # TTS模型文件目录
 ```
 
 ## 功能特性
