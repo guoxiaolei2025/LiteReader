@@ -417,7 +417,11 @@ class TTSEngine:
         try:
             import pygame
             if not pygame.mixer.get_init():
-                pygame.mixer.init()
+                try:
+                    pygame.mixer.init()
+                except pygame.error as e:
+                    print(f"pygame初始化失败: {e}")
+                    return
             
             pygame.mixer.music.load(temp_path)
             pygame.mixer.music.play()
