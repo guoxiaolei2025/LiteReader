@@ -13,8 +13,8 @@ import tempfile
 import time
 import wave
 import io
-import urllib.request
 import hashlib
+import requests
 from typing import List, Dict, Optional, Tuple, Callable
 from dataclasses import dataclass
 from enum import Enum
@@ -252,13 +252,32 @@ class QwenTTS:
         with open(cache_path, 'wb') as f:
             f.write(audio_data)
     
-    def _download_audio(self, url: str) -> Optional[bytes]:
-        try:
-            with urllib.request.urlopen(url, timeout=30) as response:
-                return response.read()
-        except Exception as e:
-            print(f"下载音频失败: {e}")
-            return None
+    def _download_audio(self, url: str, max_retries: int = 3) -> Optional[bytes]:
+        """
+        下载音频文件
+        
+        Args:
+            url: 音频文件URL
+            max_retries: 最大重试次数
+            
+        Returns:
+            Optional[bytes]: 音频数据，失败返回None
+        """
+        for attempt in range(max_retries):
+            try:
+                response = requests.get(url, timeout=60)
+                response.raise_for_status()
+                return response.content
+            except requests.exceptions.Timeout:
+                print(f"下载音频超时，第 {attempt + 1}/{max_retries} 次重试...")
+                if attempt < max_retries - 1:
+                    time.sleep(1)
+            except requests.exceptions.RequestException as e:
+                print(f"下载音频失败: {e}")
+                return None
+        
+        print(f"下载音频失败: 已重试 {max_retries} 次")
+        return None
 
 
 class SimpleTextSplitter:
@@ -383,15 +402,33 @@ class TTSEngine:
         self._is_reading = False
     
     def _play_audio_sync(self, audio_data: bytes):
+        """
+        同步播放音频数据
+        
+        Args:
+            audio_data: WAV格式的音频数据
+        """
         import tempfile
-        import winsound
         
         with tempfile.NamedTemporaryFile(suffix='.wav', delete=False) as f:
             temp_path = f.name
             f.write(audio_data)
         
         try:
-            winsound.PlaySound(temp_path, winsound.SND_FILENAME)
+            import pygame
+            if not pygame.mixer.get_init():
+                pygame.mixer.init()
+            
+            pygame.mixer.music.load(temp_path)
+            pygame.mixer.music.play()
+            
+            while pygame.mixer.music.get_busy():
+                if self._stop_flag:
+                    pygame.mixer.music.stop()
+                    break
+                time.sleep(0.05)
+        except Exception as e:
+            print(f"播放音频失败: {e}")
         finally:
             try:
                 os.unlink(temp_path)
