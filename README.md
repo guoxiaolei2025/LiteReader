@@ -5,7 +5,11 @@
 ## 项目结构
 
 ```
+<<<<<<< HEAD
 LiteReader
+=======
+LiteReader/
+>>>>>>> 6d859e9a8a25684881fe39c2a6471c12110ee65c
 ├── reader_app.py          # 主应用程序入口
 ├── tts_engine.py          # TTS语音合成引擎
 ├── README.md              # 项目说明文档
